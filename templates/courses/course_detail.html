@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}{{ course.title }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-md-8">
+      <div class="card p-4 mb-4">
+        <h4 class="page-title">{{ course.title }}</h4>
+        <p class="text-muted small"><i class="bi bi-person me-1"></i>{{ course.instructor.username }} &nbsp;|&nbsp; <i class="bi bi-people me-1"></i>{{ course.enrolled_count }} students</p>
+        <hr/>
+        <p>{{ course.description }}</p>
+        {% if user.is_student %}
+          {% if enrollment %}
+            <div class="alert alert-success"><i class="bi bi-check-circle me-2"></i>You are enrolled. Progress: <strong>{{ enrollment.progress }}%</strong></div>
+          {% else %}
+            <a href="{% url 'enroll_course' course.pk %}" class="btn btn-primary"><i class="bi bi-plus-circle me-2"></i>Enroll Now</a>
+          {% endif %}
+        {% endif %}
+        {% if user.is_instructor and user == course.instructor %}
+          <a href="{% url 'add_lesson' course.pk %}" class="btn btn-outline-primary"><i class="bi bi-plus me-1"></i>Add Lesson</a>
+        {% endif %}
+      </div>
+
+      <h5 class="fw-bold mb-3">Course Lessons</h5>
+      {% if lessons %}
+        {% for lesson in lessons %}
+          <div class="card p-3 mb-3">
+            <div class="d-flex align-items-start gap-3">
+              <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;min-width:36px;font-weight:700;">{{ lesson.order }}</div>
+              <div>
+                <h6 class="fw-bold mb-1">{{ lesson.title }}</h6>
+                <p class="text-muted small mb-0">{{ lesson.content }}</p>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="text-muted text-center py-4"><i class="bi bi-journal-x fs-2"></i><p class="mt-2">No lessons added yet.</p></div>
+      {% endif %}
+    </div>
+
+    <div class="col-md-4">
+      <div class="card p-3">
+        <h6 class="fw-bold mb-3">Course Info</h6>
+        <ul class="list-unstyled small">
+          <li class="mb-2"><i class="bi bi-journal-text me-2 text-primary"></i>{{ lessons|length }} Lessons</li>
+          <li class="mb-2"><i class="bi bi-people me-2 text-primary"></i>{{ course.enrolled_count }} Students</li>
+          <li class="mb-2"><i class="bi bi-calendar me-2 text-primary"></i>{{ course.created_at|date:"M d, Y" }}</li>
+        </ul>
+        {% if enrollment %}
+          <hr/>
+          <p class="small fw-semibold">Your Progress</p>
+          <div class="progress mb-2"><div class="progress-bar bg-primary" style="width:{{ enrollment.progress }}%"></div></div>
+          <small class="text-muted">{{ enrollment.progress }}% complete</small>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

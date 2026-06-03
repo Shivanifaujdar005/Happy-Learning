@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}All Courses{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="page-title mb-0">All Courses</h4>
+    {% if user.is_instructor %}
+      <a href="{% url 'create_course' %}" class="btn btn-primary"><i class="bi bi-plus me-1"></i>New Course</a>
+    {% endif %}
+  </div>
+  {% if courses %}
+    <div class="row g-4">
+      {% for course in courses %}
+        <div class="col-md-4">
+          <div class="card course-card h-100">
+            {% if course.thumbnail %}
+              <img src="{{ course.thumbnail.url }}" class="card-img-top" style="height:180px;object-fit:cover;border-radius:12px 12px 0 0"/>
+            {% else %}
+              <div class="bg-primary text-white d-flex align-items-center justify-content-center" style="height:180px;border-radius:12px 12px 0 0;font-size:3rem"><i class="bi bi-book-fill"></i></div>
+            {% endif %}
+            <div class="card-body">
+              <h5 class="fw-bold">{{ course.title }}</h5>
+              <p class="text-muted small">{{ course.description|truncatewords:20 }}</p>
+              <p class="small text-muted"><i class="bi bi-person me-1"></i>{{ course.instructor.username }}</p>
+              <span class="badge bg-light text-dark"><i class="bi bi-people me-1"></i>{{ course.enrolled_count }} enrolled</span>
+            </div>
+            <div class="card-footer bg-white">
+              {% if course.pk in enrolled_ids %}
+                <a href="{% url 'course_detail' course.pk %}" class="btn btn-success w-100"><i class="bi bi-check-circle me-1"></i>Enrolled — Continue</a>
+              {% else %}
+                <a href="{% url 'course_detail' course.pk %}" class="btn btn-primary w-100">View Course</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-collection fs-1"></i>
+      <p class="mt-3">No courses available yet.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
